@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Đăng ký</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+
+  <style>
+    body {
+      margin: 0;
+      background-color: #f5f5f5;
+    }
+    .container {
+      max-width: 480px;
+      width: 100%;
+    }
+    input, button {
+      font-size: 16px;
+    }
+  </style>
+</head>
+
+<body>
+
+<section class="hero is-primary">
+  <div class="hero-body container has-text-centered p-2">
+    <strong style="font-size:24px;color:white">ĐĂNG KÝ SỬA CHỮA</strong>
+  </div>
+</section>
+
+<div class="container mt-3"
+     style="border:2px solid #00a779;border-radius:10px;background:#fff">
+
+<form id="form" class="p-4">
+
+  <div class="field">
+    <label class="label">Họ và tên</label>
+    <input class="input" name="Họ và tên" required>
+  </div>
+
+  <div class="field">
+    <label class="label">SĐT</label>
+    <input class="input" name="SĐT" required>
+  </div>
+
+  <div class="field">
+    <label class="label">Biển số</label>
+    <input class="input" name="Biển số">
+  </div>
+
+  <div class="field">
+    <label class="label">Địa chỉ</label>
+    <input class="input" name="Địa chỉ">
+  </div>
+
+  <div class="field">
+    <label class="label">Nội dung BD, SC</label>
+    <input class="input" name="Nội dung BD, SC">
+  </div>
+
+  <div class="field">
+    <label class="label">Ghi chú</label>
+    <input class="input" name="Ghi chú">
+  </div>
+
+  <!-- ✅ INPUT ẢNH -->
+  <div class="field">
+    <label class="label">Hình ảnh hiện trạng xe</label>
+    <input
+      class="input"
+      type="file"
+      id="image"
+      accept="image/*"
+      capture="environment"
+      required
+    >
+  </div>
+
+  <div class="field has-text-centered mt-4">
+    <button class="button is-primary is-fullwidth" type="submit">
+      Hoàn thành
+    </button>
+  </div>
+
+</form>
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const imgInput = document.getElementById("image");
+  const file = imgInput.files[0];
+  if (!file) {
+    alert("Vui lòng chọn ảnh");
+    return;
+  }
+
+  const base64 = await toBase64(file);
+
+  const data = {
+    "Họ và tên": this["Họ và tên"].value,
+    "SĐT": this["SĐT"].value,
+    "Biển số": this["Biển số"].value,
+    "Địa chỉ": this["Địa chỉ"].value,
+    "Nội dung BD, SC": this["Nội dung BD, SC"].value,
+    "Ghi chú": this["Ghi chú"].value,
+    "imageBase64": base64,
+    "imageName": file.name
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbw6yGqTHt0_prVQGxNkqsDRdPdzCA8hOXLvmUFQ8WdARR0U3DUJ2nidYbUtJ7J5l-CO/exec", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  })
+  .then(() => {
+    alert("Gửi thành công");
+    document.getElementById("form").reset();
+  })
+  .catch(() => alert("Lỗi gửi dữ liệu"));
+});
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+</script>
+
+</body>
+</html>
